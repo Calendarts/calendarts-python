@@ -17,7 +17,7 @@ class Endpoints:
         from_: First day, for example 2026-01-01
         to: Last day
         series: What it is every year: `world-championship`, `premier-league`, `european-tour`. /v1/series lists them
-        q: Part of the name, venue or city
+        q: Words of the name, venue or city, also with a year: `german darts championship 2026`
         limit: How many to a page, 100 at most
         cursor: `page.next` of the page before
         """
@@ -69,10 +69,13 @@ class Endpoints:
         """
         return self._ask("GET", "/series", {})
 
-    def get_series(self, series: str) -> Any:
-        """Every winner of an event. All editions of one event with winner, runner-up and the score of the final, and who won it most often.
+    def get_series(self, series: str, *, year: int | None = None, limit: int | None = None) -> Any:
+        """Every winner of an event. The editions of one event with winner, runner-up and the score of the final, the newest first, and who won it most often. `most_titles` counts all years, also when `editions` is cut. A title of the Premier League is its finals night; the nights before it are editions too.
+
+        year: Only the editions of this year. The World Championship has the year of its final
+        limit: How many editions, the newest first
         """
-        return self._ask("GET", "/series/{series}", {"series": series})
+        return self._ask("GET", "/series/{series}", {"series": series, "year": year, "limit": limit})
 
     def list_venues(self, *, q: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
         """Venues. Halls where the PDC has played at least twice or will play, the busiest first.
@@ -82,6 +85,28 @@ class Endpoints:
         cursor: `page.next` of the page before
         """
         return self._ask("GET", "/venues", {"q": q, "limit": limit, "cursor": cursor})
+
+    def get_schedule(self, *, date: str | None = None, timezone: str | None = None, country: str | None = None) -> Any:
+        """Who plays today, when and where to watch. One day of darts in order of play: every professional event with its sessions, the starting times on your clock, results as they come, and with `country` who shows it there. `next_day` says when darts goes on, so an empty day has an answer too. Matches after the first of a session start when the one before is over, so their times are an estimate.
+
+        date: Without it today, in `timezone`
+        timezone: Decides where the day begins and ends, and gives `local_time`: `Europe/Berlin`, `America/New_York`
+        country: Adds TV and streams of this country: `GB`, `DE`, `NL`
+        """
+        return self._ask("GET", "/schedule", {"date": date, "timezone": timezone, "country": country})
+
+    def list_event_players(self, event: str | int, *, still_in: str | bool | None = None, country: str | None = None) -> Any:
+        """Who is in it. The field of an event: every player with the place in the world ranking and in our form rating, how far they came, and who is still in. Those who came furthest stand first, then by world ranking. Empty until the draw or the first matches are known.
+
+        still_in: `true`: only those who can still win it
+        country: Only players of this country
+        """
+        return self._ask("GET", "/events/{event}/players", {"event": event, "still_in": still_in, "country": country})
+
+    def get_event_path(self, event: str | int, player: str | int) -> Any:
+        """The road to the title. Whom a player would meet on the way to the final: for every round still to be won the possible opponents, how likely each of them is, and the chance to beat them. Worked out from the draw and our form rating, new after every match. `null` when the draw is not made, when there is a new draw after every round, or when the event is over.
+        """
+        return self._ask("GET", "/events/{event}/path/{player}", {"event": event, "player": player})
 
     def list_matches(self, *, from_: str | None = None, to: str | None = None, event: str | int | None = None, series: str | None = None, player: str | int | None = None, opponent: str | int | None = None, status: str | None = None, level: str | None = None, order: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
         """List matches. Results and fixtures by day, event, player or pair. Without any of these it answers with the matches of yesterday, today and tomorrow. A span of days can be 92 days long, unless there is a player or an event as well.
@@ -148,7 +173,7 @@ class Endpoints:
         return self._ask("GET", "/players", {"q": q, "country": country, "tour_card": tour_card, "left_handed": left_handed, "sort": sort, "limit": limit, "cursor": cursor})
 
     def get_player(self, player: str | int) -> Any:
-        """One player. Who it is and where they stand: nickname, walk-on song, darts, Tour Card years, places in all rankings, titles, nine-darters, form. The birthday of anybody under 18 is left out.
+        """One player. Who it is and where they stand: next match, nickname, walk-on song, darts, Tour Card years, places in all rankings, titles, nine-darters, form. The birthday of anybody under 18 is left out.
         """
         return self._ask("GET", "/players/{player}", {"player": player})
 
@@ -260,15 +285,17 @@ class Endpoints:
         """
         return self._ask("GET", "/rankings/{ranking}", {"ranking": ranking, "date": date, "limit": limit, "cursor": cursor})
 
-    def get_leaderboard(self, measure: str, *, year: int | None = None, min_matches: int | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
+    def get_leaderboard(self, measure: str, *, year: int | None = None, min_matches: int | None = None, tour_card: str | bool | None = None, country: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
         """Leaderboards. The best of a year, or of all years, by one of eleven measures. Events of the PDC. Measures from throws count only matches whose throws we have; `matches` says how many that are.
 
         year: All years without it
         min_matches: Leaves out whoever played less
+        tour_card: `true`: only holders of a Tour Card of today. Without it players of the women's, youth and second tours stand in the list too
+        country: `NL`, `GB-ENG`
         limit: How many to a page, 100 at most
         cursor: `page.next` of the page before
         """
-        return self._ask("GET", "/leaderboards/{measure}", {"measure": measure, "year": year, "min_matches": min_matches, "limit": limit, "cursor": cursor})
+        return self._ask("GET", "/leaderboards/{measure}", {"measure": measure, "year": year, "min_matches": min_matches, "tour_card": tour_card, "country": country, "limit": limit, "cursor": cursor})
 
     def get_doubles_leaderboard(self, double: str | int, *, min_thrown: int | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
         """Best on a double. Who hits this double most often, of all professionals who tried it at least 40 times. All years together.
@@ -278,13 +305,15 @@ class Endpoints:
         """
         return self._ask("GET", "/leaderboards/doubles/{double}", {"double": double, "min_thrown": min_thrown, "limit": limit, "cursor": cursor})
 
-    def get_records(self, record: str, *, limit: int | None = None, cursor: str | None = None) -> Any:
-        """Records. `nine-darters`: Every perfect leg whose throws we have, newest first. `checkouts-of-170`: Every time the highest finish was hit, newest first. `averages`: In matches of six won legs or three won sets at least. `most-maximums`: By one player in one match.
+    def get_records(self, record: str, *, player: str | int | None = None, year: int | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
+        """Records. `nine-darters`: Every perfect leg whose throws we have, newest first. `checkouts-of-170`: Every time the highest finish was hit, as far as we have the throws, newest first. `averages`: The sixty best, in matches of six won legs or three won sets at least. `most-maximums`: The forty best of one player in one match.
 
+        player: Only those of this player: number, address or name
+        year: Only those of this year
         limit: How many to a page, 100 at most
         cursor: `page.next` of the page before
         """
-        return self._ask("GET", "/records/{record}", {"record": record, "limit": limit, "cursor": cursor})
+        return self._ask("GET", "/records/{record}", {"record": record, "player": player, "year": year, "limit": limit, "cursor": cursor})
 
     def get_career_records(self, *, by: str | None = None) -> Any:
         """Careers. The forty players with the most titles and the forty with the most nine-darters, as the PDC counts them.
@@ -311,8 +340,50 @@ class Endpoints:
         """
         return self._ask("GET", "/countries", {})
 
+    def get_player_clutch(self, player: str | int, *, year: int | None = None) -> Any:
+        """Under pressure. How a player does when it is close: matches that went to the last leg or set, comebacks from three or more legs behind and leads of three lost, wins without losing a leg or set, and the same against them. All professional matches with a score; comebacks only from matches in legs whose legs we know one by one.
+
+        year: Only this year
+        """
+        return self._ask("GET", "/players/{player}/clutch", {"player": player, "year": year})
+
+    def compare_players(self, *, players: str | list[str]) -> Any:
+        """Compare players. Two to six players side by side in one answer: ranking, prize money, form, titles, nine-darters, and the figures of this season and of the whole career. For two of them and their meetings see /head-to-head.
+
+        players: Names, numbers or addresses, with commas between them: `luke-littler,luke-humphries,gerwyn-price`
+        """
+        return self._ask("GET", "/compare", {"players": players})
+
+    def list_walk_on_songs(self, *, q: str | None = None, country: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
+        """Walk-on songs. What is played when a player walks on, for everybody of the tour whose song we know, the best earners first.
+
+        q: Part of the song, the artist or the name of the player
+        limit: How many to a page, 100 at most
+        cursor: `page.next` of the page before
+        """
+        return self._ask("GET", "/walk-on-songs", {"q": q, "country": country, "limit": limit, "cursor": cursor})
+
+    def get_on_this_day(self, *, day: str | None = None) -> Any:
+        """On this day. What happened on a day of the year: big finals of the PDC, nine-darters whose throws we have, and birthdays of players. Something to post every morning. Birthdays of anybody under 18 are left out.
+
+        day: Month and day: `01-03`. Without it today in London
+        """
+        return self._ask("GET", "/on-this-day", {"day": day})
+
+    def get_season(self, year: int) -> Any:
+        """A year in numbers. One year of the PDC on one page: who won the big events, who won most, the best averages, most 180s and wins, and every nine-darter whose throws we have.
+        """
+        return self._ask("GET", "/seasons/{year}", {"year": year})
+
+    def get_glossary(self, *, q: str | None = None) -> Any:
+        """The words of darts. What checkout, bogey number, Tour Card or madhouse mean, in plain English. For tooltips, for newcomers, and for programs that have to explain darts.
+
+        q: Part of a word or its meaning
+        """
+        return self._ask("GET", "/glossary", {"q": q})
+
     def search(self, *, q: str, limit: int | None = None) -> Any:
-        """Search. Players, events and series by a part of their name. The quickest way from a name to a number.
+        """Search. Players, events and series by words of their name, events also by year, venue and city: `littler`, `uk open 2025`, `alexandra palace`. The quickest way from a name to a number.
 
         q: Part of a name
         limit: How many of each
@@ -366,4 +437,4 @@ class Endpoints:
         """
         return self._ask("POST", "/webhooks/{id}/test", {"id": id})
 
-LISTS = {"list_events", "list_event_matches", "list_venues", "list_matches", "list_players", "get_live_ranking", "get_form_ranking", "get_ranking", "get_leaderboard", "get_doubles_leaderboard", "get_records", "list_changes"}
+LISTS = {"list_events", "list_event_matches", "list_venues", "list_matches", "list_players", "get_live_ranking", "get_form_ranking", "get_ranking", "get_leaderboard", "get_doubles_leaderboard", "get_records", "list_walk_on_songs", "list_changes"}
