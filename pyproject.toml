@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "calendarts"
+version = "1.0.0"
+description = "Darts API client: PDC results, every visit and dart, player statistics, checkouts, rankings and forecasts. No dependencies."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["darts", "darts-api", "pdc", "sports-data", "statistics"]
+classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://calendarts.com/developers"
+Reference = "https://api.calendarts.com/docs"
+Source = "https://github.com/Calendarts/calendarts-python"
