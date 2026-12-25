@@ -10,18 +10,19 @@ class Endpoints:
     def _ask(self, method: str, path: str, given: dict[str, Any]) -> Any:
         raise NotImplementedError
 
-    def list_events(self, *, when: str | None = None, from_: str | None = None, to: str | None = None, series: str | None = None, kind: str | None = None, level: str | None = None, televised: str | bool | None = None, ranked: str | bool | None = None, q: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
+    def list_events(self, *, when: str | None = None, from_: str | None = None, to: str | None = None, series: str | None = None, kind: str | None = None, level: str | None = None, televised: str | bool | None = None, ranked: str | bool | None = None, country: str | None = None, q: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
         """List events. Every tournament since 1992: majors, Premier League nights, European Tour, floor events, women, MODUS, seniors and the federations. Without days it begins today and goes forward; with `when=over` it goes back from today.
 
         when: `ahead` has the running ones too
         from_: First day, for example 2026-01-01
         to: Last day
         series: What it is every year: `world-championship`, `premier-league`, `european-tour`. /v1/series lists them
+        country: Where it is played: `DE`, `GB-ENG`; `GB` is all of the United Kingdom
         q: Words of the name, venue or city, also with a year: `german darts championship 2026`
         limit: How many to a page, 100 at most
         cursor: `page.next` of the page before
         """
-        return self._ask("GET", "/events", {"when": when, "from": from_, "to": to, "series": series, "kind": kind, "level": level, "televised": televised, "ranked": ranked, "q": q, "limit": limit, "cursor": cursor})
+        return self._ask("GET", "/events", {"when": when, "from": from_, "to": to, "series": series, "kind": kind, "level": level, "televised": televised, "ranked": ranked, "country": country, "q": q, "limit": limit, "cursor": cursor})
 
     def get_event(self, event: str | int) -> Any:
         """One event. Everything around one tournament: place, prize fund, the format and the prize money of each round, how far it is, and the next match.
@@ -73,7 +74,7 @@ class Endpoints:
         """Every winner of an event. The editions of one event with winner, runner-up and the score of the final, the newest first, and who won it most often. `most_titles` counts all years, also when `editions` is cut. A title of the Premier League is its finals night; the nights before it are editions too.
 
         year: Only the editions of this year. The World Championship has the year of its final
-        limit: How many editions, the newest first
+        limit: How many of those that are over, the newest first. Those ahead stand before them
         """
         return self._ask("GET", "/series/{series}", {"series": series, "year": year, "limit": limit})
 
@@ -108,7 +109,7 @@ class Endpoints:
         """
         return self._ask("GET", "/events/{event}/path/{player}", {"event": event, "player": player})
 
-    def list_matches(self, *, from_: str | None = None, to: str | None = None, event: str | int | None = None, series: str | None = None, player: str | int | None = None, opponent: str | int | None = None, status: str | None = None, level: str | None = None, order: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
+    def list_matches(self, *, from_: str | None = None, to: str | None = None, event: str | int | None = None, series: str | None = None, player: str | int | None = None, opponent: str | int | None = None, round: str | None = None, kind: str | None = None, status: str | None = None, level: str | None = None, order: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
         """List matches. Results and fixtures by day, event, player or pair. Without any of these it answers with the matches of yesterday, today and tomorrow. A span of days can be 92 days long, unless there is a player or an event as well.
 
         from_: First day (UTC)
@@ -117,11 +118,13 @@ class Endpoints:
         series: Only with a player
         player: A player: the number, the address on calendarts.com, or the name: `1`, `luke-littler`
         opponent: Together with `player`: only their meetings
+        round: `Final`, `Semi-Final`, `Quarter-Final`, `Last 16`; together with a player or an event. With a player it gives all their finals, won and lost
+        kind: Only with a player: `major` for the big events, `euro`, `premier`, `floor`
         order: Newest first, unless days ahead are asked for
         limit: How many to a page, 100 at most
         cursor: `page.next` of the page before
         """
-        return self._ask("GET", "/matches", {"from": from_, "to": to, "event": event, "series": series, "player": player, "opponent": opponent, "status": status, "level": level, "order": order, "limit": limit, "cursor": cursor})
+        return self._ask("GET", "/matches", {"from": from_, "to": to, "event": event, "series": series, "player": player, "opponent": opponent, "round": round, "kind": kind, "status": status, "level": level, "order": order, "limit": limit, "cursor": cursor})
 
     def get_live(self) -> Any:
         """What is on now. Matches being played, what comes next, and what ended in the last six hours. A result is here two to thirteen minutes after the last dart; between matches ask once a minute, more often brings nothing new. A webhook for `match.finished` saves you the asking.
