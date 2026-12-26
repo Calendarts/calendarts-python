@@ -6,7 +6,7 @@ The [Calendarts darts API](https://calendarts.com/developers) as one small libra
 pip install git+https://github.com/Calendarts/calendarts-python
 ```
 
-A key is free, no card: <https://calendarts.com/account/api>
+Begin with a free key, no card: <https://calendarts.com/account/api>
 
 ```python
 import os

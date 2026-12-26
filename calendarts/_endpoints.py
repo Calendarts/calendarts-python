@@ -413,7 +413,7 @@ class Endpoints:
         return self._ask("GET", "/usage", {})
 
     def list_plans(self) -> Any:
-        """Plans. What the plans allow. For now there is one, it is free, and everything is in it. Needs no key.
+        """Plans. What the plans cost and allow. Prices are in US dollars, without the tax of your country. All plans reach back to 1992. Needs no key.
         """
         return self._ask("GET", "/plans", {})
 
