@@ -88,7 +88,7 @@ class Endpoints:
         return self._ask("GET", "/venues", {"q": q, "limit": limit, "cursor": cursor})
 
     def get_schedule(self, *, date: str | None = None, timezone: str | None = None, country: str | None = None) -> Any:
-        """Who plays today, when and where to watch. One day of darts in order of play: every professional event with its sessions, the starting times on your clock, results as they come, and with `country` who shows it there. `next_day` says when darts goes on, so an empty day has an answer too. Matches after the first of a session start when the one before is over, so their times are an estimate.
+        """Who plays today, when and where to watch. One day of darts in order of play, on your clock: every professional event with its sessions, the starting times on your clock, results as they come, and with `country` who shows it there. `next_day` says when darts goes on, so an empty day has an answer too. A session belongs to the day it begins, also when it goes on after midnight where you are. Matches after the first of a session start when the one before is over, so their times are an estimate.
 
         date: Without it today, in `timezone`
         timezone: Decides where the day begins and ends, and gives `local_time`: `Europe/Berlin`, `America/New_York`
