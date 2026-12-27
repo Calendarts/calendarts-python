@@ -14,6 +14,6 @@ keywords = ["darts", "darts-api", "pdc", "sports-data", "statistics"]
 classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
 
 [project.urls]
-Homepage = "https://calendarts.com/developers"
+Homepage = "https://calendarts.com/darts-api"
 Reference = "https://api.calendarts.com/docs"
 Source = "https://github.com/Calendarts/calendarts-python"

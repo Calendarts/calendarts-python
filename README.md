@@ -1,6 +1,6 @@
 # Calendarts for Python
 
-The [Calendarts darts API](https://calendarts.com/developers) as one small library: results since 1992, every visit and dart where a source has them, player statistics, checkouts, rankings, TV channels and forecasts. Python 3.10 and newer, no dependencies.
+The [Calendarts darts API](https://calendarts.com/darts-api) as one small library: results since 1992, every visit and dart where a source has them, player statistics, checkouts, rankings, TV channels and forecasts. Python 3.10 and newer, no dependencies.
 
 ```bash
 pip install git+https://github.com/Calendarts/calendarts-python
