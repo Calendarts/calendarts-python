@@ -1,0 +1,13 @@
+# Puts this library on PyPI. Started by hand after the version went up. PyPI knows this repository and this file
+# (Trusted Publishing), so there is no password and no token anywhere.
+name: publish
+on: workflow_dispatch
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - run: uv build
+      - run: uv publish --trusted-publishing always
