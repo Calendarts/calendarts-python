@@ -29,14 +29,15 @@ class Endpoints:
         """
         return self._ask("GET", "/events/{event}", {"event": event})
 
-    def list_event_matches(self, event: str | int, *, round: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
+    def list_event_matches(self, event: str | int, *, round: str | None = None, throws: str | bool | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
         """Matches of an event. In the order of play.
 
         round: As in `rounds`: `Final`, `Last 32`
+        throws: true: only matches whose throws are known, so that /legs and /visits have something. false: only the others
         limit: How many to a page, 100 at most
         cursor: `page.next` of the page before
         """
-        return self._ask("GET", "/events/{event}/matches", {"event": event, "round": round, "limit": limit, "cursor": cursor})
+        return self._ask("GET", "/events/{event}/matches", {"event": event, "round": round, "throws": throws, "limit": limit, "cursor": cursor})
 
     def get_event_draw(self, event: str | int) -> Any:
         """The draw. The knockout as a tree and the tables of the groups. In `knockout`, matches 2k and 2k+1 of one round lead to match k of the next, so a bracket can be painted without any further thought. It is `null` where nothing can be drawn: at the UK Open there is a new draw after every round.
@@ -109,7 +110,7 @@ class Endpoints:
         """
         return self._ask("GET", "/events/{event}/path/{player}", {"event": event, "player": player})
 
-    def list_matches(self, *, from_: str | None = None, to: str | None = None, event: str | int | None = None, series: str | None = None, player: str | int | None = None, opponent: str | int | None = None, round: str | None = None, kind: str | None = None, status: str | None = None, level: str | None = None, order: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
+    def list_matches(self, *, from_: str | None = None, to: str | None = None, event: str | int | None = None, series: str | None = None, player: str | int | None = None, opponent: str | int | None = None, round: str | None = None, kind: str | None = None, status: str | None = None, level: str | None = None, throws: str | bool | None = None, order: str | None = None, limit: int | None = None, cursor: str | None = None) -> Any:
         """List matches. Results and fixtures by day, event, player or pair. Without any of these it answers with the matches of yesterday, today and tomorrow. A span of days can be 92 days long, unless there is a player or an event as well.
 
         from_: First day (UTC)
@@ -120,14 +121,15 @@ class Endpoints:
         opponent: Together with `player`: only their meetings
         round: `Final`, `Semi-Final`, `Quarter-Final`, `Last 16`; together with a player or an event. With a player it gives all their finals, won and lost
         kind: Only with a player: `major` for the big events, `euro`, `premier`, `floor`
+        throws: true: only matches whose throws are known, so that /legs and /visits have something. false: only the others
         order: Newest first, unless days ahead are asked for
         limit: How many to a page, 100 at most
         cursor: `page.next` of the page before
         """
-        return self._ask("GET", "/matches", {"from": from_, "to": to, "event": event, "series": series, "player": player, "opponent": opponent, "round": round, "kind": kind, "status": status, "level": level, "order": order, "limit": limit, "cursor": cursor})
+        return self._ask("GET", "/matches", {"from": from_, "to": to, "event": event, "series": series, "player": player, "opponent": opponent, "round": round, "kind": kind, "status": status, "level": level, "throws": throws, "order": order, "limit": limit, "cursor": cursor})
 
     def get_live(self) -> Any:
-        """What is on now. Matches being played, what comes next, and what ended in the last six hours. A result is here two to thirteen minutes after the last dart; between matches ask once a minute, more often brings nothing new. A webhook for `match.finished` saves you the asking.
+        """What is on now. Matches being played, what comes next, and what ended in the last six hours. `scores` has the match on stage at the television events of the PDC: sets, legs, points left, averages and 180s, and from Hobby on the leg on the board with every dart (`leg`). Other events have results only. The result itself is in `just_finished` a minute or some after the last dart. While somebody plays, ask every ten seconds at most. Pro and Business have every dart without asking, over `wss://live.calendarts.com`; a webhook for `match.finished` tells you of results.
         """
         return self._ask("GET", "/live", {})
 
@@ -142,7 +144,7 @@ class Endpoints:
         return self._ask("GET", "/matches/{match}/legs", {"match": match})
 
     def get_match_visits(self, match: str | int, *, set: int | None = None) -> Any:
-        """Every visit, every dart. The whole match as it was thrown. `darts` are the single darts where a source has them: `T20`, `D16`, `5`, `25`, `Bull`, `Miss`, `Bounce-out`. After a bust they are often not recorded.
+        """Every visit, every dart. The whole match as it was thrown. `darts` are the single darts where a source has them: `T20`, `D16`, `5`, `25`, `Bull`, `Miss`, `Bounce-out`. After a bust they are often not recorded. Not every match has throws: `has` says so in every list, and `throws=true` leaves the others out.
 
         set: Only this set
         """

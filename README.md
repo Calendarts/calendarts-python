@@ -35,6 +35,7 @@ rows = [
 - **Names work.** `luke-littler`, `world-matchplay-2026`, or `world-championship` for the edition that is running, next or last.
 - **Answers** are dictionaries with `data`, `page` and `meta`. For all pages of a list: `for page in darts.pages("list_events", series="european-tour"):`
 - **Errors** are a `CalendartsError` with `status`, `code`, a message that says what to do, and `request_id`. When you are too fast or the API is busy, the library waits and tries again by itself, twice.
+- **Every dart live.** At the television events of the PDC a WebSocket sends each dart as it is thrown, in the plans Pro and Business: [how it works](https://calendarts.com/darts-api/live), [an example](https://github.com/Calendarts/darts-api/blob/main/python/live.py).
 - **`darts.left`** is what is left of the month.
 
 ## Webhooks
